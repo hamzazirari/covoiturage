@@ -25,12 +25,7 @@ public class ConducteurController {
 
     private final ConducteurService conducteurService;
 
-    @PostMapping
-    @Operation(summary = "Créer un conducteur", description = "Email et numéro de permis doivent être uniques.")
-    public ResponseEntity<ConducteurResponseDTO> creer(@Valid @RequestBody ConducteurRequestDTO dto) {
-        ConducteurResponseDTO reponse = conducteurService.creer(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(reponse);
-    }
+
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulter un conducteur par son id")

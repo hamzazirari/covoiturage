@@ -25,12 +25,7 @@ public class PassagerController {
 
     private final PassagerService passagerService;
 
-    @PostMapping
-    @Operation(summary = "Créer un passager", description = "L'email doit être unique.")
-    public ResponseEntity<PassagerResponseDTO> creer(@Valid @RequestBody PassagerRequestDTO dto) {
-        PassagerResponseDTO reponse = passagerService.creer(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(reponse);
-    }
+
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulter un passager par son id")
