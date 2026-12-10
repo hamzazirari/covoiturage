@@ -24,7 +24,7 @@ public class UtilisateurDetailsService implements UserDetailsService {
 
         return User.builder()
                 .username(utilisateur.getEmail())
-                .password(utilisateur.getMotDePasse())   // déjà haché en BCrypt dans la base
+                .password(utilisateur.getMotDePasse())   // deja hache en BCrypt dans la base
                 .authorities(new SimpleGrantedAuthority("ROLE_" + utilisateur.getRole().name()))
                 .build();
     }
