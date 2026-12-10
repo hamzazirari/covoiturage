@@ -15,18 +15,14 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
 
-                // Pas de session HTTP créée : chaque requête est authentifiée indépendamment via Basic Auth
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
                 .authorizeHttpRequests(auth -> auth
-                        // Routes publiques : inscription + documentation Swagger
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
-                        // Tout le reste exige une authentification
                         .anyRequest().authenticated())
 
-                // Active Basic Auth comme mécanisme d'authentification
                 .httpBasic(basic -> {});
 
         return http.build();
