@@ -4,6 +4,7 @@ import com.croise.covoiturage.dto.TokensResponseDTO;
 import com.croise.covoiturage.entity.RefreshToken;
 import com.croise.covoiturage.entity.Utilisateur;
 import com.croise.covoiturage.exception.AccesInterditException;
+import com.croise.covoiturage.exception.AuthentificationEchoueeException;
 import com.croise.covoiturage.exception.RessourceNotFoundException;
 import com.croise.covoiturage.repository.RefreshTokenRepository;
 import com.croise.covoiturage.repository.UtilisateurRepository;
@@ -34,10 +35,10 @@ public class AuthTokenServiceImpl implements AuthTokenService {
     public TokensResponseDTO login(String email, String motDePasse) {
 
         Utilisateur utilisateur = utilisateurRepository.findByEmail(email)
-                .orElseThrow(() -> new AccesInterditException("Email ou mot de passe incorrect"));
+                .orElseThrow(() -> new AuthentificationEchoueeException("Email ou mot de passe incorrect"));
 
         if (!passwordEncoder.matches(motDePasse, utilisateur.getMotDePasse())) {
-            throw new AccesInterditException("Email ou mot de passe incorrect");
+            throw new AuthentificationEchoueeException("Email ou mot de passe incorrect");
         }
 
         return genererEtSauvegarderTokens(utilisateur);
