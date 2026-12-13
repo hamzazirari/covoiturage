@@ -9,6 +9,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,6 +26,7 @@ public class ReservationController {
     private final ReservationService reservationService;
 
     @PostMapping
+    @PreAuthorize("hasRole('PASSAGER')")
     @Operation(summary = "Réserver des places sur un trajet", description = "Trajet doit être PUBLIE, montée avant descente, 1 seule réservation CONFIRMEE par passager et par trajet, places disponibles suffisantes. Montant = (prix descente - prix montée) × nombre de places.")
     public ResponseEntity<ReservationResponseDTO> reserver(@Valid @RequestBody ReservationRequestDTO dto) {
         ReservationResponseDTO reponse = reservationService.reserver(dto);
@@ -31,8 +34,9 @@ public class ReservationController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('PASSAGER')")
     @Operation(summary = "Annuler une réservation", description = "Possible jusqu'à 24h avant le départ. Libère une place et repasse le trajet en PUBLIE si besoin.")
-    public ResponseEntity<Void> annuler(@PathVariable Long id, @RequestParam Long passagerId) {
+    public ResponseEntity<Void> annuler(@PathVariable Long id, @RequestParam Long passagerId, Authentication authentication) {
         reservationService.annuler(id, passagerId);
         return ResponseEntity.noContent().build();
     }
@@ -44,10 +48,11 @@ public class ReservationController {
     }
 
     @GetMapping("/trajet/{trajetId}")
+    @PreAuthorize("hasRole('PASSAGER')")
     @Operation(summary = "Consulter les réservations d'un trajet", description = "Réservé au conducteur propriétaire du trajet.")
     public ResponseEntity<List<ReservationResponseDTO>> consulterParTrajet(
             @PathVariable Long trajetId,
-            @RequestParam Long conducteurId) {
+            @RequestParam Long conducteurId ,Authentication authentication) {
         return ResponseEntity.ok(reservationService.consulterParTrajet(trajetId, conducteurId));
     }
 }

@@ -9,6 +9,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import com.croise.covoiturage.dto.TrajetRechercheResponseDTO;
@@ -29,6 +31,7 @@ public class TrajetController {
     private final TrajetService trajetService;
 
     @PostMapping
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @Operation(summary = "Publier un trajet", description = "Au moins 2 points d'arrêt, heures et prix strictement croissants, prix du premier point = 0, départ dans le futur, places ≤ capacité du véhicule, véhicule appartenant au conducteur.")
     public ResponseEntity<TrajetResponseDTO> publier(@Valid @RequestBody TrajetRequestDTO dto) {
         TrajetResponseDTO reponse = trajetService.publier(dto);
@@ -59,15 +62,17 @@ public class TrajetController {
     }
 
     @PatchMapping("/{id}/terminer")
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @Operation(summary = "Terminer un trajet", description = "Réservé au conducteur propriétaire, uniquement après l'heure de départ.")
-    public ResponseEntity<Void> terminer(@PathVariable Long id, @RequestParam Long conducteurId) {
+    public ResponseEntity<Void> terminer(@PathVariable Long id, @RequestParam Long conducteurId, Authentication authentication) {
         trajetService.terminer(id, conducteurId);
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/annuler")
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @Operation(summary = "Annuler un trajet", description = "Réservé au conducteur propriétaire. Annule en cascade toutes les réservations CONFIRMEE du trajet.")
-    public ResponseEntity<Void> annuler(@PathVariable Long id, @RequestParam Long conducteurId) {
+    public ResponseEntity<Void> annuler(@PathVariable Long id, @RequestParam Long conducteurId, Authentication authentication) {
         trajetService.annulerTrajet(id, conducteurId);
         return ResponseEntity.noContent().build();
     }
