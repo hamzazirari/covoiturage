@@ -38,4 +38,10 @@ public class SecuriteIntegrationTest {
                         .content(body))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void swaggerDocs_resteAccessible_sansToken() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk());
+    }
 }
