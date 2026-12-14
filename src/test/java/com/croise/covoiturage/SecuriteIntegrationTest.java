@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.http.MediaType;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -20,6 +21,21 @@ public class SecuriteIntegrationTest {
     @Test
     void endpointProtege_sansToken_doitRenvoyer401() throws Exception {
         mockMvc.perform(get("/api/conducteurs"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void login_avecMauvaisMotDePasse_doitRenvoyer401() throws Exception {
+        String body = """
+                {
+                  "email": "nexistepas@test.com",
+                  "motDePasse": "mauvaismotdepasse"
+                }
+                """;
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
                 .andExpect(status().isUnauthorized());
     }
 }
