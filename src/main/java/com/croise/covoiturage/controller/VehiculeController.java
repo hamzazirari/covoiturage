@@ -9,6 +9,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,6 +26,7 @@ public class VehiculeController {
     private final VehiculeService vehiculeService;
 
     @PostMapping
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @Operation(summary = "Ajouter un véhicule", description = "L'immatriculation doit être unique. Capacité entre 1 et 8 places.")
 
     public ResponseEntity<VehiculeResponseDTO> ajouter(@Valid @RequestBody VehiculeRequestDTO dto) {
@@ -38,22 +41,25 @@ public class VehiculeController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @Operation(summary = "Modifier les informations d'un véhicule")
     public ResponseEntity<VehiculeResponseDTO> modifier(
             @PathVariable Long id,
-            @Valid @RequestBody VehiculeRequestDTO dto) {
+            @Valid @RequestBody VehiculeRequestDTO dto ,Authentication authentication) {
         return ResponseEntity.ok(vehiculeService.modifier(id, dto));
     }
 
     @GetMapping("/conducteur/{conducteurId}")
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @Operation(summary = "Lister les véhicules d'un conducteur")
     public ResponseEntity<List<VehiculeResponseDTO>> listerParConducteur(@PathVariable Long conducteurId) {
         return ResponseEntity.ok(vehiculeService.listerParConducteur(conducteurId));
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @Operation(summary = "Supprimer un véhicule", description = "Possible uniquement si le véhicule n'est associé à aucun trajet.")
-    public ResponseEntity<Void> supprimer(@PathVariable Long id) {
+    public ResponseEntity<Void> supprimer(@PathVariable Long id, Authentication authentication) {
         vehiculeService.supprimer(id);
         return ResponseEntity.noContent().build();
     }

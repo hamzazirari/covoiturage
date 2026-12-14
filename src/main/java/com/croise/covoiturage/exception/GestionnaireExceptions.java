@@ -26,6 +26,12 @@ public class GestionnaireExceptions {
         return construireProblemDetail(HttpStatus.BAD_REQUEST, "Erreur de validation", ex.getMessage(), request);
     }
 
+    @ExceptionHandler(AuthentificationEchoueeException.class)
+    public ProblemDetail gererAuthentificationEchouee(AuthentificationEchoueeException ex, HttpServletRequest request) {
+        log.warn("Échec d'authentification : {}", ex.getMessage());
+        return construireProblemDetail(HttpStatus.UNAUTHORIZED, "Authentification échouée", ex.getMessage(), request);
+    }
+
     // --- 400 : erreurs de validation Bean Validation (@NotBlank, @Email, @Min, @Max...) ---
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail gererValidationBean(MethodArgumentNotValidException ex, HttpServletRequest request) {
